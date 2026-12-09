@@ -1,2 +1,14 @@
-# Chaplet-St.-Michael
-Android code for Chaplet of St. Michael
+
+- English - Chaplet of St. Michael
+- Italiano - Coroncina a San Michele Arcangelo
+- Français - Chapelet de Saint Michel Archange
+- Deutsch - Rosenkranz zum Erzengel Michael
+- Español - Coronilla a San Miguel Arcángel
+- Português - Terço de São Miguel Arcanjo
+- Русский - Венчик святого Архангела Михаила
+- Polski - Koronka do św. Michała Archanioła
+- Română - Coroniţa Sfântului Arhanghel Mihail
+- Hrvatski - Krunica Svetom Mihaelu Arkanđelu
+- Magyar - Szent Mihály rózsafüzére
+- 日本語 - 聖ミカエルのロザリオ
+- العربية - صلاة القديس ميخائيل رئيس الملائكة
