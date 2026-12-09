@@ -1,4 +1,4 @@
-const CACHE = 'san-michele-v2';
+const CACHE = 'san-michele-v3';
 const ASSETS = [
   './',
   './index.html',
