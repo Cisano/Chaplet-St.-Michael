@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Coroncina a San Michele Arcangelo - Chaplet of St. Michael" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="img/icon-192.png" />
+  <link rel="apple-touch-icon" href="img/icon-192.png" />
+  <title>Coroncina a San Michele</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <img id="bg" src="img/michele_sfondo.jpg" alt="" />
+    <canvas id="canvas"></canvas>
+    <div id="beadLabel"></div>
+
+    <div id="topbar">
+      <button id="menuBtn" aria-label="Menu">☰</button>
+      <h1 id="appTitle">Coroncina a San Michele</h1>
+      <select id="langSelect" aria-label="Language"></select>
+    </div>
+
+    <div id="prayerBox"></div>
+
+    <div id="startPanel" class="overlay-panel">
+      <p id="startQuestion">Sai come si recita la coroncina?</p>
+      <div class="btn-row">
+        <button id="yesBtn">Sì</button>
+        <button id="noBtn">No</button>
+      </div>
+    </div>
+
+    <div id="endPanel" class="overlay-panel">
+      <button id="endBtn" class="single-btn">Fine</button>
+    </div>
+
+    <div id="drawerBackdrop"></div>
+    <nav id="drawer">
+      <button id="btnPromises">Promesse</button>
+      <button id="btnRestart">Riavvia</button>
+      <div class="toggle-row">
+        <span id="lblAudio">Audio</span>
+        <input type="checkbox" id="audioChk" />
+      </div>
+      <div class="toggle-row">
+        <span id="lblAuto">Avanzamento automatico</span>
+        <input type="checkbox" id="autoChk" />
+      </div>
+    </nav>
+
+    <div id="promisesModal">
+      <div id="promisesContent">
+        <h2 id="promisesTitle">Le promesse di San Michele</h2>
+        <p id="promisesText"></p>
+        <button id="promisesClose">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
