@@ -2,6 +2,8 @@
 'use strict';
 
 const GR_MICHELE = 40;
+const SCALA_CORONCINA = 0.84; // grandezza della coroncina: 1 = tutta l'immagine
+const RAPPORTO_OVALE = 1.25;  // altezza / larghezza dell'ovale
 const LANG_NAMES = {
   en: 'English', it: 'Italiano', fr: 'Français', de: 'Deutsch',
   es: 'Español', pt: 'Português', ru: 'Русский', pl: 'Polski',
@@ -69,7 +71,7 @@ function stopSpeak() {
 // Ingombro reale (grani + medaglietta) per un ovale con raggioX = 1 centrato in (0,0)
 function unitBounds() {
   const saved = { cx: centroX, cy: centroY, rx: raggioX, ry: raggioY, rg: raggioGrano };
-  centroX = 0; centroY = 0; raggioX = 1; raggioY = 1.2; raggioGrano = 1 / 19;
+  centroX = 0; centroY = 0; raggioX = 1; raggioY = RAPPORTO_OVALE; raggioGrano = 1 / 19;
   buildGrani();
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (const g of grani) {
@@ -86,6 +88,15 @@ function unitBounds() {
   return { minX, maxX, minY, maxY };
 }
 
+// Rettangolo occupato dall'immagine di sfondo (intera e centrata)
+function imageRect() {
+  const iw = bgImg.naturalWidth || 800;
+  const ih = bgImg.naturalHeight || 1280;
+  const scale = Math.min(W / iw, H / ih);
+  const w = iw * scale, h = ih * scale;
+  return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+}
+
 function calcGeometry() {
   const dpr = window.devicePixelRatio || 1;
   W = window.innerWidth;
@@ -96,22 +107,23 @@ function calcGeometry() {
   canvas.style.height = H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // Area disponibile: sotto la barra superiore, fino al fondo (safe area inclusa)
-  const topbar = document.getElementById('topbar');
-  const pad = 12;
-  const areaTop = (topbar ? topbar.getBoundingClientRect().bottom : 0) + pad;
-  const areaBottom = H - pad;
-  const areaLeft = pad, areaRight = W - pad;
+  // Area disponibile: la parte visibile dell'immagine, sotto la barra superiore
+  const img = imageRect();
+  const pad = 10;
+  const barBottom = document.getElementById('topbar').getBoundingClientRect().bottom;
+  const areaTop = Math.max(img.y, barBottom) + pad;
+  const areaBottom = img.y + img.h - pad;
+  const areaLeft = img.x + pad, areaRight = img.x + img.w - pad;
   const availW = Math.max(1, areaRight - areaLeft);
   const availH = Math.max(1, areaBottom - areaTop);
 
-  // Scala: come l'originale (rx = W/2 - 30) ma mai oltre lo spazio disponibile
+  // Ovale, pendente e medaglietta stanno tutti dentro l'immagine
   const b = unitBounds();
   const bw = b.maxX - b.minX, bh = b.maxY - b.minY;
-  const rx = Math.min((W / 2) - 30, availW / bw, availH / bh);
+  const rx = SCALA_CORONCINA * Math.min(availW / bw, availH / bh);
 
   raggioX = rx;
-  raggioY = rx * 1.2;
+  raggioY = rx * RAPPORTO_OVALE;
   raggioGrano = rx / 19;
   // Centro dell'ingombro complessivo = centro dell'area disponibile
   centroX = (areaLeft + areaRight) / 2 - rx * (b.minX + b.maxX) / 2;
@@ -123,7 +135,7 @@ function calcGeometry() {
 function buildGrani() {
   // === Logica ESATTA da CaricatoreMichele costruttore ===
   grani = [];
-  let gradi = 270.0;
+  let gradi = 90.0; // si parte dal basso: il pendente scende fuori dall'ovale
 
   let gradi_radianti = (gradi / 180) * Math.PI;
   const XX = centroX + (raggioX * Math.cos(gradi_radianti));
@@ -164,15 +176,8 @@ function draw() {
 
   // Sfondo: si adatta all'area della finestra (contain), centrato
   if (bgImg.complete && bgImg.naturalWidth > 0) {
-    const iw = bgImg.naturalWidth;
-    const ih = bgImg.naturalHeight;
-    // scale = min → l'immagine intera sta dentro W x H
-    const scale = Math.min(W / iw, H / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    const ox = (W - dw) / 2;
-    const oy = (H - dh) / 2;
-    ctx.drawImage(bgImg, ox, oy, dw, dh);
+    const r = imageRect();
+    ctx.drawImage(bgImg, r.x, r.y, r.w, r.h);
   }
 
   // Filo ovale
@@ -465,7 +470,7 @@ draw();
 startPanel.classList.add('visible');
 
 medagliaImg.onload = () => draw();
-bgImg.onload = () => draw();
+bgImg.onload = () => relayout();
 
 // Service Worker
 if ('serviceWorker' in navigator) {
